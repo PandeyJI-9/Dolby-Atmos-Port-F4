@@ -40,6 +40,11 @@ class DolbyEffectService : Service() {
         override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>?) {
             val isRecording = configs?.isNotEmpty() == true
             repository.setCallActive(isRecording)
+            if (!isRecording) {
+                // Post delayed restore to guarantee Dolby reactivates once telephony audio mode fully transitions back to normal
+                handler.postDelayed({ repository.applySavedState() }, 500)
+                handler.postDelayed({ repository.applySavedState() }, 1200)
+            }
         }
     }
 

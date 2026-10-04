@@ -126,19 +126,8 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         if (isCallActive == active) return
         isCallActive = active
         if (active) {
-            DolbyConstants.dlog(TAG, "Call active: Applying Voice Optimization Mode")
-            dolbyEffect.dsOn = true
-            val profile = dolbyEffect.profile
-            // Turn off spatializers and bass to prevent robotic voice/echoes
-            dolbyEffect.setDapParameter(DsParam.HEADPHONE_VIRTUALIZER, false, profile)
-            dolbyEffect.setDapParameter(DsParam.SPEAKER_VIRTUALIZER, false, profile)
-            dolbyEffect.setDapParameter(DsParam.STEREO_WIDENING_AMOUNT, 0, profile)
-            dolbyEffect.setDapParameter(DsParam.BASS_ENHANCER_ENABLE, false, profile)
-            // Enable Volume Leveler to normalize loud and quiet sounds (ear protection + boost)
-            dolbyEffect.setDapParameter(DsParam.VOLUME_LEVELER_ENABLE, true, profile)
-            // Enable Dialogue Enhancer for clear voice
-            dolbyEffect.setDapParameter(DsParam.DIALOGUE_ENHANCER_ENABLE, true, profile)
-            dolbyEffect.setDapParameter(DsParam.DIALOGUE_ENHANCER_AMOUNT, 3, profile)
+            DolbyConstants.dlog(TAG, "Call active: completely bypassing Dolby effect for crystal-clear call audio")
+            dolbyEffect.dsOn = false
         } else {
             DolbyConstants.dlog(TAG, "Call ended: restoring Dolby effect")
             applySavedState()
@@ -149,7 +138,8 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         checkEffect()
         val mode = audioManager.mode
         if (isCallActive || mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) {
-            DolbyConstants.dlog(TAG, "Call in progress, maintaining Voice Optimization Mode")
+            DolbyConstants.dlog(TAG, "Call in progress, keeping Dolby bypassed")
+            dolbyEffect.dsOn = false
             return
         }
         val enabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, true)
@@ -289,6 +279,10 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun getBassEnhancerEnabled(profile: Int): Boolean {
+        val prefs = getProfilePrefs(profile)
+        if (prefs.contains(DolbyConstants.PREF_BASS)) {
+            return prefs.getBoolean(DolbyConstants.PREF_BASS, false)
+        }
         return try {
             dolbyEffect.getDapParameterBool(DsParam.BASS_ENHANCER_ENABLE, profile)
         } catch (e: Exception) {
@@ -475,6 +469,10 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
 
     fun getVolumeLevelerEnabled(profile: Int): Boolean {
         if (!volumeLevelerSupported) return false
+        val prefs = getProfilePrefs(profile)
+        if (prefs.contains(DolbyConstants.PREF_VOLUME)) {
+            return prefs.getBoolean(DolbyConstants.PREF_VOLUME, false)
+        }
         return try {
             dolbyEffect.getDapParameterBool(DsParam.VOLUME_LEVELER_ENABLE, profile)
         } catch (e: Exception) {
@@ -517,6 +515,10 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun getHeadphoneVirtualizerEnabled(profile: Int): Boolean {
+        val prefs = getProfilePrefs(profile)
+        if (prefs.contains(DolbyConstants.PREF_HP_VIRTUALIZER)) {
+            return prefs.getBoolean(DolbyConstants.PREF_HP_VIRTUALIZER, false)
+        }
         return try {
             dolbyEffect.getDapParameterBool(DsParam.HEADPHONE_VIRTUALIZER, profile)
         } catch (e: Exception) {
@@ -538,6 +540,10 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun getSpeakerVirtualizerEnabled(profile: Int): Boolean {
+        val prefs = getProfilePrefs(profile)
+        if (prefs.contains(DolbyConstants.PREF_SPK_VIRTUALIZER)) {
+            return prefs.getBoolean(DolbyConstants.PREF_SPK_VIRTUALIZER, false)
+        }
         return try {
             dolbyEffect.getDapParameterBool(DsParam.SPEAKER_VIRTUALIZER, profile)
         } catch (e: Exception) {
@@ -587,6 +593,10 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun getDialogueEnhancerEnabled(profile: Int): Boolean {
+        val prefs = getProfilePrefs(profile)
+        if (prefs.contains(DolbyConstants.PREF_DIALOGUE)) {
+            return prefs.getBoolean(DolbyConstants.PREF_DIALOGUE, false)
+        }
         return try {
             dolbyEffect.getDapParameterBool(DsParam.DIALOGUE_ENHANCER_ENABLE, profile)
         } catch (e: Exception) {
@@ -608,6 +618,10 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun getDialogueEnhancerAmount(profile: Int): Int {
+        val prefs = getProfilePrefs(profile)
+        if (prefs.contains(DolbyConstants.PREF_DIALOGUE_AMOUNT)) {
+            return prefs.getInt(DolbyConstants.PREF_DIALOGUE_AMOUNT, 6)
+        }
         return try {
             dolbyEffect.getDapParameterInt(DsParam.DIALOGUE_ENHANCER_AMOUNT, profile)
         } catch (e: Exception) {
