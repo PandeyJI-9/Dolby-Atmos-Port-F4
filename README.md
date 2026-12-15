@@ -147,7 +147,7 @@ Dolby audio may continue playing even if the controller is stopped, because the 
 | System | HyperOS 4 / Android 17 |
 | App | Standalone, signed release |
 | Root | Optional, only for dax Selector |
-| Other devices | Not supported |
+| Other devices | Not supported/maybe work |
 | Other ROMs | Only if they include the complete matching Poco F4 Dolby stack |
 
 **Notes:**
@@ -261,6 +261,6 @@ Please do **not** share passwords, signing keys, or other private credentials.
 
 Use this project at your own risk. Rooting, flashing modules, and changing audio configuration can affect your device. Keep a working backup and know how to recover before making changes.
 
-This is a community project. It is not an official Xiaomi, POCO, HyperOS, or Dolby release.
+This is a community project. It is not an official Xiaomi, POCO, HyperOS, or Dolby release it is an modify version.
 
 **Enjoy your Poco F4 with clean, powerful Dolby Atmos sound.**
