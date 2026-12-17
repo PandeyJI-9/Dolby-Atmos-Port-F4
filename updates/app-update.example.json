@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "packageName": "dolby.lunaris.pandeyji",
+  "channel": "stable",
+  "versionName": "4.4.0-stable",
+  "versionCode": 40400,
+  "title": "Lunaris Dolby 4.4.0-stable",
+  "releaseNotes": "Explain the main audio or app change here.\n\n• Explain the next change here.\n• Keep entries short; the app displays this text on the update screen.",
+  "apkUrl": "https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/download/v4.4.0-stable/Dolby-Atmos-PocoF4-v4.4.0-stable.apk",
+  "sizeBytes": 0,
+  "sha256": "REPLACE_WITH_64_CHARACTER_SHA256",
+  "publishedAt": "2026-12-20",
+  "releasePageUrl": "https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/tag/v4.4.0-stable"
+}

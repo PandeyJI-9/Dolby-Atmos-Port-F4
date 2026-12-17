@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "packageName": "dolby.lunaris.pandeyji",
+  "channel": "stable",
+  "versionName": "4.3.1-stable",
+  "versionCode": 40301,
+  "title": "Lunaris Dolby 4.3.1-stable",
+  "releaseNotes": "Golden Safe dax tuning and release polish.\n\n• Replaced the aggressive v3 Golden profile with stock-derived Golden Safe.\n• Golden Safe keeps the stock volume leveler, speaker optimizer, regulator, and speaker protection intact.\n• It adds only up to a small +4 maximum boost on the main media profiles; Mobility and Voice stay stock.\n• Restored the complete stock profile set, including the Voice profile and GEQ preset 8.\n• The app now labels the old Golden as legacy and warns if it is active.\n• Golden Safe requires dax Selector module 1.2.0 or newer. Update the module first.\n• Removed the unused READ_PHONE_STATE permission.\n• The stock Dolby DAP path and stock audio_effects.xml remain untouched.\n• Keep volume moderate while testing Golden Safe, and report any clipping or unusual heating.",
+  "apkUrl": "https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/download/v4.3.1-stable/Dolby-Atmos-PocoF4-v4.3.1-stable.apk",
+  "sizeBytes": 49786968,
+  "sha256": "27346d2cb4cd1b6c40e8f546b35bc22f1ae5f923c1c97f005e238fed21e5a86b",
+  "publishedAt": "2026-12-17",
+  "releasePageUrl": "https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/tag/v4.3.1-stable"
+}
