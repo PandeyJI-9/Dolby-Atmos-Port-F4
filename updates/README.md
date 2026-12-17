@@ -16,8 +16,11 @@ GitHub Releases are only used to host the APK and, optionally, the release page.
 2. Create a GitHub release with a tag such as `v4.3.1-stable`.
 3. Upload the APK with this asset name:
    `Dolby-Atmos-PocoF4-v4.3.1-stable.apk`.
-4. Get the APK's SHA-256 and byte size.
-5. Update `updates/app-update.json`:
+4. Attach the matching dax Selector ZIP to the **same** release (do not create a
+   separate module release). Use the full release asset URL in
+   `updates/dax-module.json`.
+5. Get the APK's SHA-256 and byte size.
+6. Update `updates/app-update.json`:
    - `versionName` = `4.3.1-stable`
    - `versionCode` = `40301`
    - `apkUrl` = the release asset URL
@@ -26,7 +29,7 @@ GitHub Releases are only used to host the APK and, optionally, the release page.
    - `releaseNotes` = short list or Markdown string
    - `releasePageUrl` = the GitHub release page
    - `publishedAt` = ISO date
-6. Commit and push the manifest to `main`.
+7. Commit and push the manifest to `main`.
 
 `releaseNotes` is a single string. Use `\n` for line breaks and `•` for bullet
 prefixes. The live example is `updates/app-update.json`; the blank template is
@@ -57,13 +60,14 @@ changelog and version information.
 {
   "version": "1.2.0",
   "versionCode": 3,
-  "zipUrl": "https://github.com/.../releases/download/dax-v1.2.0/Lunaris-Dolby-dax-Selector-v1.2.0.zip",
+  "zipUrl": "https://github.com/.../releases/download/v4.3.1-stable/Lunaris-Dolby-dax-Selector-v1.2.0.zip",
   "changelog": "https://raw.githubusercontent.com/.../main/updates/dax-changelog.md"
 }
 ```
 
-The module's `module.prop` points to this file with `updateJson`. Publish the
-module ZIP under the tag and asset name shown in the module manifest, then update
+The module's `module.prop` points to this file with `updateJson`. Attach the
+module ZIP to the **same release tag as the matching app APK** (for example,
+`v4.3.1-stable`) so users find both downloads on one release page. Then update
 the version fields and changelog.
 
 ## Files

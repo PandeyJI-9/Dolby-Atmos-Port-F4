@@ -7,7 +7,7 @@
 ![Build](https://img.shields.io/badge/Build-4.3.1-orange.svg)
 ![Status](https://img.shields.io/badge/Status-Released-brightgreen.svg)
 
-> **Release status:** `4.3.1-stable` and dax Selector `1.2.0` are released. Only the signed APK and module ZIP published on the official **Releases** page are supported. Do not flash the withdrawn v3.0.2 or v4.0.0 modules. Golden Safe is a conservative stock-derived retune; keep volume moderate.
+> **Release status:** `4.3.1-stable` is released. The signed APK and dax Selector `1.2.0` module ZIP are attached together to the same release. Only files published on the official **Releases** page are supported. Do not flash the withdrawn v3.0.2 or v4.0.0 modules. Golden Safe is a conservative stock-derived retune; keep volume moderate.
 
 ---
 
@@ -67,10 +67,10 @@ This is a separate Magisk / KernelSU / APatch module for users who want to choos
 
 Signed builds are published on the official **[Releases](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases)** page.
 
-Current release: **[v4.3.1-stable](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/tag/v4.3.1-stable)**
+Current release: **[v4.3.1-stable](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/tag/v4.3.1-stable)** — both files are attached to this one release.
 
 - **[Download Dolby Atmos 4.3.1 APK](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/download/v4.3.1-stable/Dolby-Atmos-PocoF4-v4.3.1-stable.apk)**
-- **[Download dax Selector 1.2.0 module](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/download/dax-v1.2.0/Lunaris-Dolby-dax-Selector-v1.2.0.zip)**
+- **[Download dax Selector 1.2.0 module](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/download/v4.3.1-stable/Lunaris-Dolby-dax-Selector-v1.2.0.zip)**
 
 | File | SHA-256 |
 | --- | --- |
