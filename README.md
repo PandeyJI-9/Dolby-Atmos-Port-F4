@@ -4,10 +4,10 @@
 
 ![Device](https://img.shields.io/badge/Device-Poco%20F4%20(munch)-blue.svg)
 ![Platform](https://img.shields.io/badge/Platform-HyperOS%204%20%2F%20Android%2017-green.svg)
-![Build](https://img.shields.io/badge/Build-4.3.0-orange.svg)
-![Status](https://img.shields.io/badge/Status-Final%20testing-yellow.svg)
+![Build](https://img.shields.io/badge/Build-4.3.1-orange.svg)
+![Status](https://img.shields.io/badge/Status-Released-brightgreen.svg)
 
-> **Release status:** `4.3.0` is in final testing. Only the signed APK and module ZIP published on the official **Releases** page are supported. Do not flash the withdrawn v3.0.2 or v4.0.0 modules.
+> **Release status:** `4.3.1-stable` and dax Selector `1.2.0` are released. Only the signed APK and module ZIP published on the official **Releases** page are supported. Do not flash the withdrawn v3.0.2 or v4.0.0 modules. Golden Safe is a conservative stock-derived retune; keep volume moderate.
 
 ---
 
@@ -59,18 +59,28 @@ This is a separate Magisk / KernelSU / APatch module for users who want to choos
 
 > The module opens the support group once after its first boot. That is a one-time convenience link; it does not run during recovery flashing.
 
+> **Golden Safe:** the optional louder profile is now a conservative stock-derived retune. It keeps the stock leveler and speaker protection, restores the Voice profile, and only adds up to a small +4 maximum boost. It is not the old aggressive v3 Golden. Keep volume moderate while testing. If the old Golden is still active, select **Device stock** and reboot first.
+
 ---
 
 ## 📥 Downloads
 
 Signed builds are published on the official **[Releases](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases)** page.
 
-The `4.3.0` APK and dax Selector `1.1.0` ZIP are being prepared for release. They will be attached only after final testing and verification.
+Current release: **[v4.3.1-stable](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/tag/v4.3.1-stable)**
+
+- **[Download Dolby Atmos 4.3.1 APK](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/download/v4.3.1-stable/Dolby-Atmos-PocoF4-v4.3.1-stable.apk)**
+- **[Download dax Selector 1.2.0 module](https://github.com/PandeyJI-9/Dolby-Atmos-Port-F4/releases/download/dax-v1.2.0/Lunaris-Dolby-dax-Selector-v1.2.0.zip)**
+
+| File | SHA-256 |
+| --- | --- |
+| `Dolby-Atmos-PocoF4-v4.3.1-stable.apk` | `27346d2cb4cd1b6c40e8f546b35bc22f1ae5f923c1c97f005e238fed21e5a86b` |
+| `Lunaris-Dolby-dax-Selector-v1.2.0.zip` | `ca1d1554cc445477790b5ab3ebe0d425bde64f912020828104c597518af258a6` |
 
 **Please note:**
 
 - Use only files attached to the official release.
-- Older v2.0 releases are legacy and use the old app/module generation. Do not mix them with 4.3.
+- Older v2.0 releases are legacy and use the old app/module generation. Do not mix them with 4.3.1.
 - Do not flash withdrawn v3.0.2 or v4.0.0 modules.
 - Do not install an APK sent by someone else unless you trust the source.
 
@@ -88,7 +98,7 @@ The `4.3.0` APK and dax Selector `1.1.0` ZIP are being prepared for release. The
 
 ### Install the app
 
-1. Download the signed `4.3.0` APK from the official Releases page.
+1. Download the signed `4.3.1` APK from the official Releases page.
 2. Install it normally.
 3. Open the app.
 4. Allow notifications when asked. This keeps the background controller visible and enables update notifications.
@@ -104,7 +114,7 @@ The `4.3.0` APK and dax Selector `1.1.0` ZIP are being prepared for release. The
 4. Select the ZIP and confirm.
 5. Reboot.
 6. Open the Dolby app and choose the tuning profile you want.
-7. Reboot again only if the module instructions ask you to.
+7. Reboot again to load the selected tuning.
 
 > Root is **not required** for the main app. It is required only for the optional dax Selector module.
 
@@ -147,14 +157,27 @@ Dolby audio may continue playing even if the controller is stopped, because the 
 | System | HyperOS 4 / Android 17 |
 | App | Standalone, signed release |
 | Root | Optional, only for dax Selector |
-| Other devices | Not supported/maybe work |
+| Other devices | Not officially supported; similar devices may work |
 | Other ROMs | Only if they include the complete matching Poco F4 Dolby stack |
 
 **Notes:**
 
 - AOSP or other custom ROMs are not guaranteed. The app may open but Dolby processing will not work unless the ROM includes the required Poco F4 Dolby components.
-- HyperOS Settings integration is still being validated. For 4.3, the Dolby app is the supported control surface.
+- HyperOS Settings integration depends on the ROM build. The app declares the standard IA Settings entry; see the ROM integration guide.
 - Wired, Bluetooth, USB, and speaker switching can vary by ROM build.
+
+---
+
+## 🧩 Building into AOSP or HyperOS ports
+
+ROM builders can preinstall the signed app as a presigned system/priv-app. The app is a controller, not a Dolby engine replacement: the port must already contain the complete matching Poco F4 Dolby vendor stack.
+
+- Step-by-step guide: **[ROM integration guide](rom-integration/README.md)**
+- Build templates: `rom-integration/Android.bp`, `rom-integration/device.mk.snippet`, and the permission/sysconfig XMLs.
+- Do **not** replace `audio_effects.xml`, `libhwdap.so`, `libswdap.so`, the DMS HAL, or other stock Dolby files.
+- Do **not** re-sign the APK; re-signing breaks the in-app updater signature check.
+- Keep the stock `dax-default.xml` as the default. Golden Safe remains an optional module choice.
+- The old flashable system-app module targets `org.lunaris.dolby` and is not compatible with `dolby.lunaris.pandeyji`.
 
 ---
 
@@ -197,15 +220,26 @@ Uninstall or disable `org.lunaris.dolby` before using `dolby.lunaris.pandeyji`. 
 
 ---
 
-## 🔒 Source and testing builds
+## 🔒 Source and releases
 
-The current app and module source are kept **private** while 4.3 is under testing. This public repository is the home for release notes, user documentation, and validated downloads.
+The current app and module source are kept **private**. This public repository is the home for release notes, user documentation, validated downloads, and ROM integration templates.
 
-Any older source folders that remain visible here are **legacy snapshots** from the previous public release. They are not the current 4.3 source and should not be built, installed, or mixed with the new app.
+Any older source folders that remain visible here are **legacy snapshots** from the previous public release. They are not the current 4.3.1 source and should not be built, installed, or mixed with the new app.
 
 ---
 
-## 🆕 What is new in 4.3
+## 🆕 What is new in 4.3.1
+
+- **Golden Safe** replaces the old aggressive Golden tuning.
+- Golden Safe is based on the stock F4 tuning and keeps the stock leveler, speaker optimizer, regulator, and speaker protection intact.
+- It adds only up to a small +4 maximum boost on the main media profiles; Mobility and Voice stay stock.
+- The complete stock profile set is restored, including the Voice profile and GEQ preset 8.
+- The app now labels the old Golden as legacy and warns if it is still active.
+- The dax module requires app 4.3.1 or newer for the new Golden Safe payload.
+- Removed the unused `READ_PHONE_STATE` permission.
+- ROM integration templates for AOSP and HyperOS ports are included in `rom-integration/`. To preinstall the app, follow the guide before first boot.
+
+## What is new in 4.3
 
 - New independent app package: `dolby.lunaris.pandeyji`.
 - New release signing for public builds.
@@ -213,7 +247,7 @@ Any older source folders that remain visible here are **legacy snapshots** from 
 - Clearer background health and controller restart flow.
 - Improved handling of speaker, wired, Bluetooth, and USB device states.
 - Refined UI and settings experience.
-- Optional dax Selector 1.1.0 with persistent choice, stock fallback, cleaner installer output, and one-time support link.
+- Optional dax Selector with persistent choice, stock fallback, cleaner installer output, and one-time support link.
 - No replacement of the stock Dolby engine or stock audio configuration by the app.
 
 ---
@@ -261,6 +295,6 @@ Please do **not** share passwords, signing keys, or other private credentials.
 
 Use this project at your own risk. Rooting, flashing modules, and changing audio configuration can affect your device. Keep a working backup and know how to recover before making changes.
 
-This is a community project. It is not an official Xiaomi, POCO, HyperOS, or Dolby release it is an modify version.
+This is a community project. It is not an official Xiaomi, POCO, HyperOS, or Dolby release.
 
 **Enjoy your Poco F4 with clean, powerful Dolby Atmos sound.**

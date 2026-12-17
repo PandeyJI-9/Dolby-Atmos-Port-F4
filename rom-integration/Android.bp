@@ -1,0 +1,9 @@
+android_app_import {
+    name: "LunarisDolby",
+    apk: "LunarisDolby.apk",
+    presigned: true,
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}

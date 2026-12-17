@@ -1,0 +1,8 @@
+# Add to device/xiaomi/munch/device.mk.
+# Copy the two XML files below into device/xiaomi/munch/lunaris-dolby/.
+PRODUCT_PACKAGES += \
+    LunarisDolby
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/lunaris-dolby/privapp-permissions-dolby.lunaris.pandeyji.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-dolby.lunaris.pandeyji.xml \
+    $(LOCAL_PATH)/lunaris-dolby/dolby-lunaris.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysconfig/dolby-lunaris.xml
