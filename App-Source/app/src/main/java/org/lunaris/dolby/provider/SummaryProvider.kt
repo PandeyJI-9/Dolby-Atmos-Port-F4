@@ -13,8 +13,8 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
+import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.R
-import org.lunaris.dolby.data.DolbyRepository
 
 private const val KEY_DOLBY = "dolby"
 private const val META_DATA_PREFERENCE_SUMMARY = "com.android.settings.summary"
@@ -56,13 +56,13 @@ class SummaryProvider : ContentProvider() {
 
     private fun getDolbySummary(): String {
         val context = context ?: return ""
-        val repository = DolbyRepository(context)
-        
-        if (!repository.getDolbyEnabled()) {
+        // Settings summaries are queried often; never open a DAP effect here.
+        val prefs = context.getSharedPreferences("dolby_prefs", android.content.Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(DolbyConstants.PREF_ENABLE, true)) {
             return context.getString(R.string.dolby_off)
         }
         
-        val profile = repository.getCurrentProfile()
+        val profile = prefs.getString(DolbyConstants.PREF_PROFILE, "0")?.toIntOrNull() ?: 0
         val profiles = context.resources.getStringArray(R.array.dolby_profile_entries)
         val profileValues = context.resources.getStringArray(R.array.dolby_profile_values)
         

@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import org.lunaris.dolby.R
+import org.lunaris.dolby.domain.models.BackgroundStatus
 import org.lunaris.dolby.domain.models.DolbyUiState
 import org.lunaris.dolby.ui.components.*
 import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
@@ -33,6 +34,7 @@ fun ModernDolbySettingsScreen(
     navController: NavController
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val backgroundStatus by viewModel.backgroundStatus.collectAsState()
     var showResetDialog by remember { mutableStateOf(false) }
     var showCreditsDialog by remember { mutableStateOf(false) }
 
@@ -103,6 +105,7 @@ fun ModernDolbySettingsScreen(
             is DolbyUiState.Success -> {
                 ModernDolbySettingsContent(
                     state = state,
+                    backgroundStatus = backgroundStatus,
                     viewModel = viewModel,
                     navController = navController,
                     modifier = Modifier.padding(paddingValues)
@@ -130,6 +133,9 @@ fun ModernDolbySettingsScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error
                         )
+                        Button(onClick = { viewModel.loadSettings() }) {
+                            Text(stringResource(R.string.dolby_retry))
+                        }
                     }
                 }
             }
@@ -160,6 +166,7 @@ fun ModernDolbySettingsScreen(
 @Composable
 private fun ModernDolbySettingsContent(
     state: DolbyUiState.Success,
+    backgroundStatus: BackgroundStatus,
     viewModel: DolbyViewModel,
     navController: NavController,
     modifier: Modifier = Modifier
@@ -169,6 +176,27 @@ private fun ModernDolbySettingsContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (!state.settings.engineAvailable) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.dolby_engine_unavailable),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        TextButton(onClick = { viewModel.loadSettings() }) {
+                            Text(stringResource(R.string.dolby_retry))
+                        }
+                    }
+                }
+            }
+        }
+
         item {
             DolbyMainCard(
                 enabled = state.settings.enabled,
@@ -178,6 +206,16 @@ private fun ModernDolbySettingsContent(
 
         item {
             NotificationListenerPermissionCard()
+        }
+
+        if (backgroundStatus.needsAttention) {
+            item {
+                BackgroundWarningBanner(
+                    status = backgroundStatus,
+                    onRefresh = { viewModel.refreshBackgroundStatus() },
+                    onRestart = { viewModel.restartController() }
+                )
+            }
         }
 
         item {
@@ -225,7 +263,7 @@ private fun ModernDolbySettingsContent(
         
         item {
             Text(
-                text = "Modify by @pandey_ji_8",
+                text = "Modify by @pandey_ji_8 · " + stringResource(R.string.dolby_beta_version),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.fillMaxWidth().padding(16.dp),

@@ -12,6 +12,7 @@ object DolbyConstants {
     const val TAG = "Dolby"
     
     const val PREF_ENABLE = "dolby_enable"
+    const val PREF_KEEP_ALIVE = "dolby_keep_alive"
     const val PREF_PROFILE = "dolby_profile"
     const val PREF_PRESET = "dolby_preset"
     const val PREF_IEQ = "dolby_ieq"
@@ -28,6 +29,10 @@ object DolbyConstants {
     const val PREF_TREBLE = "dolby_treble"
     const val PREF_TREBLE_LEVEL = "dolby_treble_level"
     const val PREF_VOLUME = "dolby_volume"
+    const val PREF_VOLUME_AMOUNT = "dolby_volume_amount"
+    const val PREF_SUB_BASS_LEVEL = "dolby_sub_bass_level"
+    const val PREF_MID_BASS_LEVEL = "dolby_mid_bass_level"
+    const val PREF_UPPER_BASS_LEVEL = "dolby_upper_bass_level"
     const val PREF_PRESETS_MIGRATED = "presets_migrated"
     const val PREF_BAND_MODE = "dolby_band_mode"
     const val PREF_DEVICE_STATE_MEMORY = "device_state_memory_enabled"
@@ -43,10 +48,28 @@ object DolbyConstants {
         DIALOGUE_ENHANCER_AMOUNT(108),
         GEQ_BAND_GAINS(110, 20),
         BASS_ENHANCER_ENABLE(111),
-        STEREO_WIDENING_AMOUNT(113);
+        STEREO_WIDENING_AMOUNT(113),
+        // Present in Xiaomi's DAP HAL (codec range 0-10, Dolby default 7).
+        // Older HALs reject it; every write/read is isolated by the caller.
+        VOLUME_LEVELER_AMOUNT(116);
 
         override fun toString(): String = "${name}(${id})"
     }
+
+    /** Volume-leveler amount range exposed by the Xiaomi DAP HAL. */
+    const val LEVELER_AMOUNT_DEFAULT = 7
+    const val LEVELER_AMOUNT_MIN = 0
+    const val LEVELER_AMOUNT_MAX = 10
+
+    /**
+     * Experimental DAP parameter IDs that have no public documentation.
+     * They are only shown after a live probe confirms the HAL accepts them.
+     */
+    val LAB_DAP_PARAM_IDS = listOf(106, 107, 109, 112, 114, 115, 117, 118)
+    const val LAB_PARAM_MIN = 0
+    const val LAB_PARAM_MAX = 16
+
+    fun labParamPref(paramId: Int) = "dolby_lab_$paramId"
 
     fun dlog(tag: String, msg: String) {
         if (Log.isLoggable(TAG, Log.DEBUG) || Log.isLoggable(tag, Log.DEBUG)) {

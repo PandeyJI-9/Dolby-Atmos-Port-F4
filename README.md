@@ -220,11 +220,17 @@ Uninstall or disable `org.lunaris.dolby` before using `dolby.lunaris.pandeyji`. 
 
 ---
 
-## 🔒 Source and releases
+## 📦 Source code
 
-The current app and module source are kept **private**. This public repository is the home for release notes, user documentation, validated downloads, and ROM integration templates.
+The current source is now public and replaces the old v2.0 snapshots:
 
-Any older source folders that remain visible here are **legacy snapshots** from the previous public release. They are not the current 4.3.1 source and should not be built, installed, or mixed with the new app.
+- **App source:** [`App-Source/`](App-Source/) — Android app `4.3.1-stable` (`40301`)
+  - Build and signing instructions: [`App-Source/BUILDING.md`](App-Source/BUILDING.md)
+- **dax Selector module source:** [`Magisk-Module/`](Magisk-Module/) — module `1.2.0` (`versionCode 3`), including `apply.sh`, Golden Safe, and the stock reference payload
+- **ROM integration:** [`rom-integration/`](rom-integration/)
+- **Update manifests:** [`updates/`](updates/)
+
+The app source does **not** contain the release keystore or passwords. Release signing uses environment variables; never commit `keys/`, `*.jks`, `*.keystore`, or passwords. The withdrawn v3 and v4 modules are not part of the current source tree. The old `App-Source` and `Magisk-Module` snapshots were removed and replaced.
 
 ---
 
@@ -237,6 +243,7 @@ Any older source folders that remain visible here are **legacy snapshots** from 
 - The app now labels the old Golden as legacy and warns if it is still active.
 - The dax module requires app 4.3.1 or newer for the new Golden Safe payload.
 - Removed the unused `READ_PHONE_STATE` permission.
+- Full app and dax Selector source is published in `App-Source/` and `Magisk-Module/`; legacy v2.0 snapshots were removed.
 - ROM integration templates for AOSP and HyperOS ports are included in `rom-integration/`. To preinstall the app, follow the guide before first boot.
 
 ## What is new in 4.3

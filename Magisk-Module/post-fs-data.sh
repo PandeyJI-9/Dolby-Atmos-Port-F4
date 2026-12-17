@@ -1,8 +1,5 @@
 #!/system/bin/sh
-MODDIR=${0%/*}
-mkdir -p /data/vendor/dolby
-chown -R media:media /data/vendor/dolby
-chmod -R 0770 /data/vendor/dolby
-mkdir -p /data/vendor/multimedia
-chown -R system:system /data/vendor/multimedia
-chmod -R 0775 /data/vendor/multimedia
+# Runs before zygote at boot. Never abort boot on failure: apply.sh leaves the
+# installed vendor file untouched when anything goes wrong.
+MODDIR=${MODDIR:-${0%/*}}
+sh "$MODDIR/apply.sh" >>/dev/null 2>&1 || true

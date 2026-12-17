@@ -13,20 +13,22 @@ import android.content.Intent
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
-import android.os.Looper
 import android.util.Log
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.R
 import org.lunaris.dolby.data.AppProfileManager
 import org.lunaris.dolby.data.DolbyRepository
+import org.lunaris.dolby.data.DolbyRepositoryProvider
 import org.lunaris.dolby.utils.ToastHelper
 import java.util.concurrent.atomic.AtomicReference
 
 class AppProfileMonitorService : Service() {
 
-    private val handler = Handler(Looper.getMainLooper())
-    private val switchHandler = Handler(Looper.getMainLooper())
+    private lateinit var workerThread: HandlerThread
+    private lateinit var handler: Handler
+    private lateinit var switchHandler: Handler
     private lateinit var appProfileManager: AppProfileManager
     private lateinit var dolbyRepository: DolbyRepository
     private lateinit var audioManager: AudioManager
@@ -48,8 +50,12 @@ class AppProfileMonitorService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        // UsageStats queries and DAP binder calls must not run on the UI thread.
+        workerThread = HandlerThread("DolbyAppProfiles").also { it.start() }
+        handler = Handler(workerThread.looper)
+        switchHandler = Handler(workerThread.looper)
         appProfileManager = AppProfileManager(this)
-        dolbyRepository = DolbyRepository(this)
+        dolbyRepository = DolbyRepositoryProvider.acquire(this)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
     }
 
@@ -271,14 +277,17 @@ class AppProfileMonitorService : Service() {
         super.onDestroy()
         DolbyConstants.dlog(TAG, "Service destroyed")
         stopMonitoring()
-        dolbyRepository.close()
+        handler.removeCallbacksAndMessages(null)
+        switchHandler.removeCallbacksAndMessages(null)
+        workerThread.quitSafely()
+        DolbyRepositoryProvider.release()
         hasOriginalProfile = false
     }
 
     companion object {
         private const val TAG = "AppProfileMonitor"
-        private const val CHECK_INTERVAL = 2000L
-        private const val SWITCH_DELAY = 300L
+        private const val CHECK_INTERVAL = 3000L
+        private const val SWITCH_DELAY = 350L
 
         private const val PREF_MONITORING_ENABLED = "app_profile_monitoring_enabled"
         private const val PREF_ORIGINAL_PROFILE = "app_profile_original_profile"

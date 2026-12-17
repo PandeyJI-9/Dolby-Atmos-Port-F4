@@ -1,6 +1,7 @@
-id=poco_f4_dolby_hyperos
-name=Poco F4 (Munch) Dolby Atmos Native Fix
-version=v1.0 (HyperOS 3)
-versionCode=1
-author=@pandey_ji_8
-description=1000% working Dolby Atmos hardware audio fix for Ported HyperOS 3 on Poco F4. Restores native stock sound quality, AW88261 SmartPA tuning, and MiSound integration. No Bootloop.
+id=lunaris_dolby_dax
+name=Lunaris Dolby dax Selector
+version=1.2.0
+versionCode=3
+author=PandeyJi-9 (@pandey_ji_8)
+description=Optional safe dax-default.xml selector for Poco F4 (munch). Golden Safe keeps stock leveler, speaker protection, and optimizer intact; only up to a small +4 max boost is added. Validates SHA-256, bind-mounts only the tuning file, and never replaces audio_effects.xml or the Dolby DAP libraries.
+updateJson=https://raw.githubusercontent.com/PandeyJI-9/Dolby-Atmos-Port-F4/main/updates/dax-module.json

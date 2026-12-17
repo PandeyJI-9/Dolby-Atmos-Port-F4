@@ -90,27 +90,33 @@ fun AnimatedWaveformBanner(
     barCount: Int = 56,
     animated: Boolean = true
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "waveform_banner")
-
-    val phase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2f * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "waveform_phase"
-    )
-
-    val swell by infiniteTransition.animateFloat(
-        initialValue = 0.82f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "waveform_swell"
-    )
+    // Keep the banner static when Dolby is off. Previously the infinite
+    // transition kept invalidating the canvas even though `animated` was false,
+    // which caused needless redraws and visible jank on slower devices.
+    val (phase, swell) = if (animated) {
+        val infiniteTransition = rememberInfiniteTransition(label = "waveform_banner")
+        val phase by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = (2f * Math.PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2600, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "waveform_phase"
+        )
+        val swell by infiniteTransition.animateFloat(
+            initialValue = 0.82f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "waveform_swell"
+        )
+        phase to swell
+    } else {
+        0f to 1f
+    }
 
     Canvas(modifier = modifier) {
         val canvasWidth = size.width

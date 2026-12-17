@@ -1,0 +1,19 @@
+# Private signing material — never commit or upload to GitHub.
+# Keep the real keystore and password in private Termux storage only.
+/keys/
+**/*.jks
+**/*.keystore
+**/*-key.txt
+**/*.pem
+
+# Local build environment
+.gradle/
+**/build/
+local.properties
+*.log
+__pycache__/
+*.pyc
+
+# Build artifacts
+**/*.apk
+**/*.aab

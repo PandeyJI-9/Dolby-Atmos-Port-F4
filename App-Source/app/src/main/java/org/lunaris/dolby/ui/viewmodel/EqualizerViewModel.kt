@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.R
 import org.lunaris.dolby.data.DolbyRepository
+import org.lunaris.dolby.data.DolbyRepositoryProvider
 import org.lunaris.dolby.data.autoeq.*
 import org.lunaris.dolby.domain.models.*
 import org.lunaris.dolby.utils.ToastHelper
@@ -24,7 +25,7 @@ import kotlinx.coroutines.cancelChildren
 
 class EqualizerViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = DolbyRepository(application)
+    private val repository = DolbyRepositoryProvider.acquire(application)
     private val context = application
     
     private val prefs: SharedPreferences = application.getSharedPreferences("autoeq_prefs", Context.MODE_PRIVATE)
@@ -494,7 +495,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.coroutineContext.cancelChildren()
         profileChangeJob?.cancel()
         profileChangeJob = null
-        repository.close()
+        DolbyRepositoryProvider.release()
         super.onCleared()
     }
     

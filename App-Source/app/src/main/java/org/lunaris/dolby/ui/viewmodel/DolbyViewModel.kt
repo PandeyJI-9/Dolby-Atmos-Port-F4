@@ -5,29 +5,43 @@
 
 package org.lunaris.dolby.ui.viewmodel
 
+import android.app.ActivityManager
 import android.app.Application
+import android.content.Context
+import android.os.PowerManager
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.data.DolbyRepository
+import org.lunaris.dolby.data.DolbyRepositoryProvider
 import org.lunaris.dolby.domain.models.*
 import org.lunaris.dolby.service.DolbyEffectService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancelChildren
 
 class DolbyViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = DolbyRepository(application)
+    private val repository = DolbyRepositoryProvider.acquire(application)
 
     private val _uiState = MutableStateFlow<DolbyUiState>(DolbyUiState.Loading)
     val uiState: StateFlow<DolbyUiState> = _uiState.asStateFlow()
     val currentProfile: StateFlow<Int> = repository.currentProfile
-    
+
+    private val _labState = MutableStateFlow(DapLabState())
+    val labState: StateFlow<DapLabState> = _labState.asStateFlow()
+
+    private val _backgroundStatus = MutableStateFlow(BackgroundStatus())
+    val backgroundStatus: StateFlow<BackgroundStatus> = _backgroundStatus.asStateFlow()
+
     private var speakerStateJob: Job? = null
     private var profileChangeJob: Job? = null
+    private var settingsLoadJob: Job? = null
+    private var labRestoredProfile: Int? = null
     @Volatile private var isCleared = false
 
     init {
@@ -35,6 +49,75 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
         loadSettings()
         observeSpeakerState()
         observeProfileChanges()
+        refreshBackgroundStatus()
+    }
+
+    /**
+     * Called every time the UI comes to the foreground. HOS4's direct-offload
+     * DAP may drop its enabled state when the previous effect client is gone,
+     * so re-assert the saved state and make sure the controller service is up.
+     */
+    fun onAppOpened() {
+        if (isCleared) return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (repository.getDolbyEnabled()) {
+                    DolbyEffectService.start(getApplication())
+                    repository.applySavedState()
+                }
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error restoring state on app open: ${e.message}")
+            }
+            loadSettings()
+            refreshBackgroundStatus()
+        }
+    }
+
+    fun refreshBackgroundStatus() {
+        if (isCleared) return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val app = getApplication<Application>()
+                val powerManager = app.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                _backgroundStatus.value = BackgroundStatus(
+                    notificationsAllowed = NotificationManagerCompat.from(app)
+                        .areNotificationsEnabled(),
+                    batteryUnrestricted = powerManager
+                        ?.isIgnoringBatteryOptimizations(app.packageName) == true,
+                    controllerRunning = isControllerRunning(app),
+                    keepAliveEnabled = repository.getKeepAliveEnabled()
+                )
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error reading background status: ${e.message}")
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun isControllerRunning(app: Application): Boolean {
+        return try {
+            val manager = app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            manager.getRunningServices(Int.MAX_VALUE).any { info ->
+                info.service.className == DolbyEffectService::class.java.name &&
+                    info.pid > 0
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun restartController() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (repository.getDolbyEnabled()) {
+                    DolbyEffectService.start(getApplication())
+                    delay(500)
+                }
+                refreshBackgroundStatus()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error restarting controller: ${e.message}")
+            }
+        }
     }
     
     private fun observeSpeakerState() {
@@ -55,6 +138,8 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
             repository.currentProfile.collect {
                 if (!isCleared) {
                     DolbyConstants.dlog(TAG, "Profile changed to: $it")
+                    _labState.value = DapLabState()
+                    labRestoredProfile = null
                     loadSettings()
                 }
             }
@@ -67,7 +152,10 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         
-        viewModelScope.launch(Dispatchers.IO) {
+        settingsLoadJob?.cancel()
+        settingsLoadJob = viewModelScope.launch(Dispatchers.IO) {
+            // Coalesce the burst of setters emitted by sliders and cards.
+            delay(50)
             try {
                 val enabled = repository.getDolbyEnabled()
                 val profile = repository.getCurrentProfile()
@@ -78,7 +166,10 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     currentProfile = profile,
                     bassEnhancerEnabled = repository.getBassEnhancerEnabled(profile),
                     volumeLevelerEnabled = repository.getVolumeLevelerEnabled(profile),
-                    bandMode = bandMode
+                    volumeLevelerAmount = repository.getVolumeLevelerAmount(profile),
+                    keepAliveEnabled = repository.getKeepAliveEnabled(),
+                    bandMode = bandMode,
+                    engineAvailable = repository.isEffectAvailable()
                 )
                 
                 val profileSettings = ProfileSettings(
@@ -92,7 +183,10 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                     bassLevel = repository.getBassLevel(profile),
                     midLevel = repository.getMidLevel(profile),
                     trebleLevel = repository.getTrebleLevel(profile),
-                    bassCurve = repository.getBassCurve(profile)
+                    bassCurve = repository.getBassCurve(profile),
+                    subBassLevel = repository.getSubBassLevel(profile),
+                    midBassLevel = repository.getMidBassLevel(profile),
+                    upperBassLevel = repository.getUpperBassLevel(profile)
                 )
                 
                 if (!isCleared) {
@@ -102,6 +196,16 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
                         currentPresetName = repository.getPresetName(profile),
                         isOnSpeaker = repository.isOnSpeaker.value
                     )
+                    // The Tuning Lab only showed sliders after a manual probe.
+                    // Restore it automatically when this profile has saved lab
+                    // values, so closing/reopening the app does not look like
+                    // the parameters were switched off.
+                    if (enabled && labRestoredProfile != profile &&
+                        repository.getLabParams(profile).isNotEmpty()) {
+                        labRestoredProfile = profile
+                        probeDapLabInternal(silent = true)
+                    }
+                    refreshBackgroundStatus()
                 }
             } catch (e: Exception) {
                 if (!isCleared) {
@@ -222,6 +326,129 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setVolumeLevelerAmount(amount: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = repository.getCurrentProfile()
+                repository.setVolumeLevelerAmount(profile, amount)
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting volume leveler amount: ${e.message}")
+            }
+        }
+    }
+
+    fun setKeepAlive(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.setKeepAliveEnabled(enabled)
+                DolbyEffectService.updateKeepAlive(getApplication(), enabled)
+                delay(400)
+                refreshBackgroundStatus()
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting keep-alive: ${e.message}")
+            }
+        }
+    }
+
+    fun setSubBassLevel(level: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = repository.getCurrentProfile()
+                repository.setSubBassLevel(profile, level)
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting sub-bass trim: ${e.message}")
+            }
+        }
+    }
+
+    fun setMidBassLevel(level: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = repository.getCurrentProfile()
+                repository.setMidBassLevel(profile, level)
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting mid-bass trim: ${e.message}")
+            }
+        }
+    }
+
+    fun setUpperBassLevel(level: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = repository.getCurrentProfile()
+                repository.setUpperBassLevel(profile, level)
+                loadSettings()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting upper-bass trim: ${e.message}")
+            }
+        }
+    }
+
+    fun probeDapLab() {
+        probeDapLabInternal(silent = false)
+    }
+
+    private fun probeDapLabInternal(silent: Boolean) {
+        if (_labState.value.probing) return
+        _labState.value = _labState.value.copy(probing = true, error = null)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = repository.getCurrentProfile()
+                val supported = repository.probeLabParameters(profile)
+                _labState.value = DapLabState(
+                    supported = supported,
+                    error = if (supported.isEmpty() && !silent) {
+                        "No extra DAP parameters responded. The engine may be busy, or this HAL exposes only the documented IDs."
+                    } else null
+                )
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "DAP lab probe failed: ${e.message}")
+                _labState.value = DapLabState(
+                    error = if (silent) null else e.message ?: "Probe failed"
+                )
+            }
+        }
+    }
+
+    fun setLabParam(paramId: Int, value: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = repository.getCurrentProfile()
+                val ok = repository.setLabParam(profile, paramId, value)
+                if (ok) {
+                    _labState.value = _labState.value.copy(
+                        supported = _labState.value.supported + (paramId to value),
+                        error = null
+                    )
+                } else {
+                    _labState.value = _labState.value.copy(
+                        error = "DAP parameter $paramId rejected the write."
+                    )
+                }
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting lab param $paramId: ${e.message}")
+                _labState.value = _labState.value.copy(error = e.message ?: "Write failed")
+            }
+        }
+    }
+
+    fun resetDapLab() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val profile = repository.getCurrentProfile()
+                repository.resetLabParams(profile)
+                labRestoredProfile = profile
+                _labState.value = DapLabState()
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error resetting DAP lab: ${e.message}")
+            }
+        }
+    }
+
     fun setIeqPreset(preset: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -321,7 +548,9 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
         speakerStateJob = null
         profileChangeJob?.cancel()
         profileChangeJob = null
-        repository.close()
+        settingsLoadJob?.cancel()
+        settingsLoadJob = null
+        DolbyRepositoryProvider.release()
         super.onCleared()
     }
     

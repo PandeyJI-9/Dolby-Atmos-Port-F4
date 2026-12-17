@@ -17,6 +17,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +36,9 @@ import org.lunaris.dolby.ui.components.FloatingNavToolbar
 import org.lunaris.dolby.ui.viewmodel.AppProfileViewModel
 import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
 import org.lunaris.dolby.ui.viewmodel.EqualizerViewModel
+import org.lunaris.dolby.ui.viewmodel.RootToolsViewModel
+import org.lunaris.dolby.ui.viewmodel.UpdateViewModel
+import org.lunaris.dolby.updater.UpdateNavigation
 
 sealed class Screen(val route: String) {
     object Settings : Screen("settings")
@@ -41,6 +46,8 @@ sealed class Screen(val route: String) {
     object Advanced : Screen("advanced")
     object AppProfiles : Screen("app_profiles")
     object ImportExport : Screen("import_export")
+    object RootTools : Screen("root_tools")
+    object Update : Screen("update")
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -48,6 +55,7 @@ sealed class Screen(val route: String) {
 fun MainPagerScreen(
     dolbyViewModel: DolbyViewModel,
     equalizerViewModel: EqualizerViewModel,
+    updateViewModel: UpdateViewModel,
     navController: NavController
 ) {
     val pagerState = rememberPagerState(
@@ -85,6 +93,7 @@ fun MainPagerScreen(
                 )
                 2 -> ModernAdvancedSettingsScreen(
                     viewModel = dolbyViewModel,
+                    updateViewModel = updateViewModel,
                     navController = navController
                 )
             }
@@ -134,6 +143,24 @@ fun DolbyNavHost(
     equalizerViewModel: EqualizerViewModel
 ) {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val updateViewModel: UpdateViewModel = viewModel(
+        factory = androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.getInstance(
+            context.applicationContext as android.app.Application
+        )
+    )
+    val openUpdate by UpdateNavigation.openUpdate.collectAsState()
+
+    LaunchedEffect(openUpdate) {
+        if (openUpdate) {
+            if (navController.currentDestination?.route != Screen.Update.route) {
+                navController.navigate(Screen.Update.route) {
+                    launchSingleTop = true
+                }
+            }
+            UpdateNavigation.consume()
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -143,6 +170,7 @@ fun DolbyNavHost(
             MainPagerScreen(
                 dolbyViewModel = dolbyViewModel,
                 equalizerViewModel = equalizerViewModel,
+                updateViewModel = updateViewModel,
                 navController = navController
             )
         }
@@ -164,6 +192,26 @@ fun DolbyNavHost(
         composable(Screen.ImportExport.route) {
             PresetImportExportScreen(
                 viewModel = equalizerViewModel,
+                navController = navController
+            )
+        }
+
+        composable(Screen.RootTools.route) {
+            val rootContext = LocalContext.current
+            val rootToolsViewModel: RootToolsViewModel = viewModel(
+                factory = androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.getInstance(
+                    rootContext.applicationContext as android.app.Application
+                )
+            )
+            RootToolsScreen(
+                viewModel = rootToolsViewModel,
+                navController = navController
+            )
+        }
+
+        composable(Screen.Update.route) {
+            UpdateScreen(
+                viewModel = updateViewModel,
                 navController = navController
             )
         }

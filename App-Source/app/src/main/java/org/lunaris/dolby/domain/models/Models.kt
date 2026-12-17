@@ -27,8 +27,21 @@ data class DolbySettings(
     val currentProfile: Int = 0,
     val bassEnhancerEnabled: Boolean = false,
     val volumeLevelerEnabled: Boolean = false,
-    val bandMode: BandMode = BandMode.TEN_BAND
+    val volumeLevelerAmount: Int = 7,
+    val keepAliveEnabled: Boolean = true,
+    val bandMode: BandMode = BandMode.TEN_BAND,
+    val engineAvailable: Boolean = true
 )
+
+data class BackgroundStatus(
+    val notificationsAllowed: Boolean = false,
+    val batteryUnrestricted: Boolean = false,
+    val controllerRunning: Boolean = false,
+    val keepAliveEnabled: Boolean = true
+) {
+    val needsAttention: Boolean
+        get() = !notificationsAllowed || (keepAliveEnabled && !controllerRunning)
+}
 
 data class ProfileSettings(
     val profile: Int,
@@ -41,7 +54,20 @@ data class ProfileSettings(
     val bassLevel: Int = 0,
     val midLevel: Int = 0,
     val trebleLevel: Int = 0,
-    val bassCurve: Int = 0
+    val bassCurve: Int = 0,
+    val subBassLevel: Int = 0,
+    val midBassLevel: Int = 0,
+    val upperBassLevel: Int = 0
+)
+
+/**
+ * Result of a live Tuning Lab probe. [supported] maps raw DAP parameter IDs to
+ * their current/applied values. Only IDs the HAL actually accepted are listed.
+ */
+data class DapLabState(
+    val supported: Map<Int, Int> = emptyMap(),
+    val probing: Boolean = false,
+    val error: String? = null
 )
 
 data class EqualizerPreset(

@@ -1,40 +1,34 @@
-#!/sbin/sh
-ui_print "****************************************"
-ui_print "* Poco F4 (Munch) Dolby Atmos Fix      *"
-ui_print "* For HyperOS 3 (Android 15/16)        *"
-ui_print "****************************************"
-ui_print " "
-ui_print "- Extracting files..."
+#!/system/bin/sh
+# Sourced by the Magisk/KernelSU module installer.
 
-# Patching audio_effects.xml safely
-AE="/vendor/etc/audio_effects.xml"
-MOD_AE="$MODPATH/system/vendor/etc/audio_effects.xml"
-
-if [ -f "$AE" ]; then
-    ui_print "- Patching audio_effects.xml..."
-    cp -f "$AE" "$MOD_AE"
-    
-    # Remove existing DAP if any
-    sed -i '/libswdap.so/d' "$MOD_AE"
-    sed -i '/9d4921da-8225-4f29-aefa-39537a04bcaa/d' "$MOD_AE"
-
-    # Add dap library
-    sed -i '/<libraries>/a \        <library name="dap" path="libswdap.so"\/>' "$MOD_AE"
-    # Add dap effect
-    sed -i '/<effects>/a \        <effect name="dap" library="dap" uuid="9d4921da-8225-4f29-aefa-39537a04bcaa"\/>' "$MOD_AE"
-    
-    ui_print "- audio_effects.xml patched successfully!"
-else
-    ui_print "- Warning: audio_effects.xml not found! Skipping patch."
+if ! command -v ui_print >/dev/null 2>&1; then
+  ui_print() { echo "$1"; }
 fi
 
-ui_print "- Applying Android 16 VNDK bypass patches..."
-# Binary patching was already done on host before zip creation!
-ui_print "- Bypass successful. Setting permissions..."
-set_perm_recursive $MODPATH 0 0 0755 0644
-set_perm_recursive $MODPATH/system/vendor/bin 0 0 0755 0755
-
 ui_print " "
-ui_print "****************************************"
-ui_print "* Done! Reboot and enjoy native sound! *"
-ui_print "****************************************"
+ui_print "=================================================="
+ui_print "          Lunaris Dolby dax Selector"
+ui_print "          Maintained by PandeyJi-9"
+ui_print "--------------------------------------------------"
+ui_print " GitHub    : PandeyJi-9"
+ui_print " Telegram  : @pandey_ji_8"
+ui_print " Support   : https://t.me/Extremeplus_Support"
+ui_print " Credit    : Lunaris AOSP (original project)"
+ui_print "=================================================="
+ui_print " "
+ui_print "- Installing optional dax-default.xml selector"
+ui_print "- Stock dax blobs and audio_effects.xml are untouched"
+ui_print "- A valid SHA-256 check is required before mounting"
+ui_print " "
+ui_print "--------------------------------------------------"
+ui_print " Installation complete."
+ui_print " The support link will open once after the next reboot."
+ui_print " To cancel it, delete:"
+ui_print " /data/adb/lunaris-dolby/telegram-open-pending"
+ui_print "=================================================="
+ui_print " "
+
+# Ask service.sh to open the support link once, after Android has booted.
+mkdir -p /data/adb/lunaris-dolby
+rm -f /data/adb/lunaris-dolby/telegram-open-pending
+: > /data/adb/lunaris-dolby/telegram-open-pending

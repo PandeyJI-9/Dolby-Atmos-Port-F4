@@ -12,6 +12,7 @@ import android.util.Log
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.data.AppProfileManager
 import org.lunaris.dolby.data.DolbyRepository
+import org.lunaris.dolby.data.DolbyRepositoryProvider
 
 class DolbyNotificationListener : NotificationListenerService() {
 
@@ -23,7 +24,7 @@ class DolbyNotificationListener : NotificationListenerService() {
         super.onCreate()
         DolbyConstants.dlog(TAG, "NotificationListener created")
         appProfileManager = AppProfileManager(this)
-        dolbyRepository = DolbyRepository(this)
+        dolbyRepository = DolbyRepositoryProvider.acquire(this)
         initializeDolbySettings()
         startAppProfileMonitoringIfEnabled()
     }
@@ -94,6 +95,9 @@ class DolbyNotificationListener : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        if (::dolbyRepository.isInitialized) {
+            DolbyRepositoryProvider.release()
+        }
         super.onDestroy()
         DolbyConstants.dlog(TAG, "NotificationListener destroyed")
     }

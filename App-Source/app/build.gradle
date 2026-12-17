@@ -1,55 +1,87 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
+
+def releaseKeystore = System.getenv("DOLBY_KEYSTORE")
+def releaseStorePassword = System.getenv("DOLBY_KEYSTORE_PASSWORD")
+def releaseKeyAlias = System.getenv("DOLBY_KEY_ALIAS") ?: "pandeyji9"
+def releaseKeyPassword = System.getenv("DOLBY_KEY_PASSWORD") ?: releaseStorePassword
+def hasReleaseSigning = releaseKeystore && releaseStorePassword && new File(releaseKeystore).isFile()
 
 android {
     namespace 'org.lunaris.dolby'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
-        applicationId "org.lunaris.dolby"
+        applicationId "dolby.lunaris.pandeyji"
         minSdk 33
-        targetSdk 34
-        versionCode 1
-        versionName "2.0"
+        targetSdk 36
+        // Android versionCode must be an integer. 40301 represents 4.3.1.
+        versionCode 40301
+        versionName "4.3.1-stable"
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(releaseKeystore)
+                storeType "PKCS12"
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = '17'
     }
     buildFeatures {
         compose true
+        buildConfig true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion '1.5.1'
+    packaging {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        }
     }
 }
 
 dependencies {
-    implementation 'androidx.core:core-ktx:1.12.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
-    implementation 'androidx.activity:activity-compose:1.8.2'
-    implementation platform('androidx.compose:compose-bom:2024.02.00')
+    implementation 'androidx.core:core-ktx:1.16.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.9.1'
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation platform('androidx.compose:compose-bom:2025.06.01')
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.ui:ui-graphics'
     implementation 'androidx.compose.ui:ui-tooling-preview'
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.material:material-icons-extended'
-    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.7.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0'
-    implementation 'androidx.navigation:navigation-compose:2.7.7'
-    implementation 'com.google.android.material:material:1.11.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.9.1'
+    implementation 'androidx.navigation:navigation-compose:2.9.0'
+    implementation 'androidx.work:work-runtime-ktx:2.10.5'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2'
+    // 6.2 is required for Android 17 hidden-API handling. Vendor its classes.jar
+    // directly: the published AAR declares minCompileSdk 37, while this app targets
+    // API 36 behavior. The jar itself uses no API 37 symbols.
+    implementation files('libs/hiddenapibypass-6.2.jar')
+    debugImplementation 'androidx.compose.ui:ui-tooling'
 }

@@ -1,18 +1,21 @@
 #!/system/bin/sh
-MODDIR=${0%/*}
+# One-time support link after the first boot following module installation.
+(
+  FLAG=/data/adb/lunaris-dolby/telegram-open-pending
+  [ -f "$FLAG" ] || exit 0
 
-# Wait for boot completion
-while [ "$(getprop sys.boot_completed)" != "1" ]; do
+  i=0
+  while [ "$(getprop sys.boot_completed)" != "1" ] && [ "$i" -lt 90 ]; do
     sleep 2
-done
+    i=$((i + 1))
+  done
+  sleep 5
 
-# Restart audioserver to hook the newly patched audio_effects.xml and libs
-setprop ctl.restart audioserver
+  # Consume the flag before opening so this never repeats on later boots.
+  rm -f "$FLAG"
 
-sleep 2
-
-# Check if dms-hal-2-0 is running (it should be started by magisk injecting the rc file)
-# If not, start it manually just in case
-if ! pidof vendor.dolby.hardware.dms@2.0-service > /dev/null; then
-    /vendor/bin/hw/vendor.dolby.hardware.dms@2.0-service &
-fi
+  if command -v am >/dev/null 2>&1; then
+    am start -a android.intent.action.VIEW \
+      -d "https://t.me/Extremeplus_Support" >/dev/null 2>&1 &
+  fi
+) &

@@ -4,25 +4,26 @@
      Copyright (C) 2024-2025 Lunaris AOSP
      SPDX-License-Identifier: Apache-2.0
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lunaris.dolby"
-    >
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:label="@string/dolby_title"
         android:enableOnBackInvokedCallback="true"
-        android:persistent="true"
         android:directBootAware="true"
         android:defaultToDeviceProtectedStorage="true"
         android:theme="@style/Theme.Dolby">
@@ -56,12 +57,12 @@
             <meta-data android:name="com.android.settings.category"
                        android:value="com.android.settings.category.ia.sound" />
             <meta-data android:name="com.android.settings.summary_uri"
-                       android:value="content://org.lunaris.dolby.summary/dolby" />
+                       android:value="content://${applicationId}.summary/dolby" />
         </activity>
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="org.lunaris.dolby.fileprovider"
+            android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
@@ -82,7 +83,8 @@
 
         <provider
             android:name=".provider.SummaryProvider"
-            android:authorities="org.lunaris.dolby.summary">
+            android:authorities="${applicationId}.summary"
+            android:exported="true">
         </provider>
 
         <service
@@ -107,8 +109,13 @@
             android:name=".service.DolbyEffectService"
             android:exported="false"
             android:enabled="true"
+            android:foregroundServiceType="specialUse"
             android:process=":dolby_core"
-            android:stopWithTask="false" />
+            android:stopWithTask="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Holds the Dolby DAP control connection and restores saved audio tuning while games run in the foreground" />
+        </service>
 
     </application>
 </manifest>
