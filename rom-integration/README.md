@@ -106,7 +106,7 @@ After building and flashing the ROM, verify the package and stock Dolby path:
 
 ```sh
 adb shell dumpsys package dolby.lunaris.pandeyji | grep -E "versionName|versionCode|codePath"
-adb shell cmd package resolve-activity --brief -a com.android.settings.action.IA_SETTINGS dolby.lunaris.pandeyji
+adb shell cmd package query-activities --brief -a com.android.settings.action.IA_SETTINGS | grep dolby.lunaris.pandeyji
 adb shell dumpsys media.audio_flinger | grep -i dolby
 adb shell dumpsys audio | grep -E "Current device|Device -> Effect map|Dolby current params"
 ```
